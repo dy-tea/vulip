@@ -16,10 +16,6 @@ pub struct Response {
 	events []json2.Any
 }
 
-struct ResponseStub {
-	etyp EventType @[json: 'type']
-}
-
 fn (c &Client) register_queue(event_types []EventType) !EventQueue {
 	body := {
 		'event_types': '[' + arrays.fold(event_types, '', fn (a string, e EventType) string {
@@ -64,20 +60,18 @@ fn (c &Client) poll_events(q &EventQueue) ![]Event {
 	r := json2.decode[Response](resp.body) or { return error('json decode error: ${err.msg()}') }
 	return if r.result == 'success' {
 		arrays.fold(r.events, []Event{}, fn (acc []Event, a json2.Any) []Event {
-			typ := json2.decode[ResponseStub](a.str()) or { ResponseStub {.unknown} }.etyp
-			res := match typ {
+			astr := a.str()
+			typ := astr.find_between('"type":"', '"')
+			etyp := EventType.from_string(typ) or { panic('no such EventType: ${typ}') }
+			res := match etyp {
 				.message {
-					Event(json2.decode[MessageEvent](a.str()) or {
-						panic(err)
-					})
+					Event(json2.decode[MessageEvent](astr) or { panic(err) })
 				}
 				.reaction {
-					Event(json2.decode[ReactionEvent](a.str()) or {
-						panic(err)
-					})
+					Event(json2.decode[ReactionEvent](astr) or { panic(err) })
 				}
 				else {
-					eprintln('UNSUPPORTED EVENT TYPE')
+					eprintln('UNSUPPORTED EVENT TYPE ${typ}')
 					none
 				}
 			}

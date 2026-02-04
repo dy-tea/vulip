@@ -184,30 +184,32 @@ pub enum UserSettingsOp {
 pub struct MessageEvent {
 pub:
 	id      int
-	rtyp    string @[json: 'type']
-	message struct {
-	pub:
-		id                i64
-		sender_id         int
-		content           string
-		recipient_id      int
-		timestamp         u64
-		client            string
-		subject           string
-		topic_links       json2.Any
-		is_me_message     bool
-		reactions         []Reaction
-		submessages       json2.Any
-		sender_full_name  string
-		sender_email      string
-		sender_realm_str  string
-		display_recipient string
-		rtyp              StreamType @[json: 'type']
-		stream_id         int
-		avatar_url        ?string
-		content_type      string
-	}
+	rtyp    EventType @[json: 'type']
+	message Message
 	flags   json2.Any
+}
+
+pub struct Message {
+pub:
+	id                i64
+	sender_id         int
+	content           string
+	recipient_id      int
+	timestamp         f64
+	client            string
+	subject           string
+	topic_links       json2.Any
+	is_me_message     bool
+	reactions         []Reaction
+	submessages       json2.Any
+	sender_full_name  string
+	sender_email      string
+	sender_realm_str  string
+	display_recipient string
+	rtyp              StreamType @[json: 'type']
+	stream_id         int
+	avatar_url        ?string
+	content_type      string
 }
 
 pub struct Reaction {
@@ -215,7 +217,7 @@ pub:
 	emoji_name    string
 	emoji_code    string
 	reaction_type ReactionType
-	user_id       string
+	user_id       int
 }
 
 pub struct ReactionEvent {
