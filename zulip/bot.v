@@ -7,8 +7,13 @@ import arrays
 
 pub interface BotHandler {
 mut:
+	handle_init(&Client)
 	handle_event(client &Client, event Event)
 }
+
+// default implementation for handle_init
+pub struct DefaultBotHandler {}
+ fn (mut d DefaultBotHandler) handle_init(client &Client) {}
 
 pub struct Response {
 	result string
@@ -45,6 +50,7 @@ fn (c &Client) poll_events(q &EventQueue) ![]Event {
 	mut req := http.new_request(.get, url, '')
 	req.header.set(.authorization, c.auth_header())
 	req.header.set(.content_type, 'application/x-www-form-urlencoded')
+	req.read_timeout = 90 * time.second
 
 	resp := req.do() or {
 		if err.msg().contains('line: ``') {
@@ -87,6 +93,7 @@ fn (c &Client) poll_events(q &EventQueue) ![]Event {
 
 pub fn (c &Client) run(mut handler BotHandler, event_types []EventType, poll_ms usize) ! {
 	mut queue := c.register_queue(event_types)!
+	handler.handle_init(c)
 	for {
 		events := c.poll_events(&queue) or {
 			eprintln(err)
@@ -94,7 +101,7 @@ pub fn (c &Client) run(mut handler BotHandler, event_types []EventType, poll_ms 
 			continue
 		}
 		for ev in events {
-			handler.handle_event(c, ev)
+			spawn handler.handle_event(c, ev)
 			if ev.id > queue.last_event_id {
 				queue.last_event_id = ev.id
 			}

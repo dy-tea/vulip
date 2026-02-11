@@ -30,6 +30,7 @@ fn (r RingBuffer[T]) contains(val T) bool {
 }
 
 struct ReactionBot {
+	zulip.DefaultBotHandler
 mut:
 	reaction_threshold int = 5
 	id_cache RingBuffer[int] = RingBuffer.new[int](1024)

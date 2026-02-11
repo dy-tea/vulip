@@ -1,6 +1,8 @@
 import zulip
 
-struct EchoBot {}
+struct EchoBot {
+	zulip.DefaultBotHandler
+}
 
 fn (mut b EchoBot) handle_event(client &zulip.Client, event zulip.Event) {
 	match event {
